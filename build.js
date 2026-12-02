@@ -32,15 +32,11 @@ console.log(`Created versioned archive: ${versionedPath}`);
 const distPath = path.join(distDir, 'universal-age-gate-bypass.user.js');
 const stableUrl = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/dist/universal-age-gate-bypass.user.js`;
 
-let distContent = scriptContent
-    .replace(
-        /@downloadURL\s+.*/,
-        `@downloadURL  ${stableUrl}`
-    )
-    .replace(
-        /@updateURL\s+.*/,
-        `@updateURL    ${stableUrl}`
-    );
+// Insert @downloadURL/@updateURL after @grant line (they were removed from source per commit 725c056)
+let distContent = scriptContent.replace(
+    /(@grant\s+none)/,
+    `$1\n// @downloadURL  ${stableUrl}\n// @updateURL    ${stableUrl}`
+);
 
 fs.writeFileSync(distPath, distContent);
 console.log(`Created dist file with stable URLs: ${distPath}`);
