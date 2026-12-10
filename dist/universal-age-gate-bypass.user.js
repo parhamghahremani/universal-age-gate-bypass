@@ -68,47 +68,6 @@
     });
 
     // ========================================================================
-    // Config Persistence (localStorage)
-    // ========================================================================
-    UAG.Config = {
-        STORAGE_KEY: 'uag-settings',
-
-        defaults: {
-            urlRewriteEnabled: true,
-            debugMode: false,
-        },
-
-        load() {
-            try {
-                const stored = localStorage.getItem(UAG.Config.STORAGE_KEY);
-                return stored ? { ...UAG.Config.defaults, ...JSON.parse(stored) } : UAG.Config.defaults;
-            } catch {
-                return UAG.Config.defaults;
-            }
-        },
-
-        save(settings) {
-            try {
-                localStorage.setItem(UAG.Config.STORAGE_KEY, JSON.stringify(settings));
-            } catch (e) {
-                log('Config save failed:', e);
-            }
-        },
-
-        get(key) { return UAG.Config.load()[key]; },
-        set(key, value) { const s = UAG.Config.load(); s[key] = value; UAG.Config.save(s); },
-
-        // Initialize DEBUG from stored config
-        initDebug() {
-            DEBUG = UAG.Config.get('debugMode');
-            log('Config loaded, debugMode:', DEBUG);
-        },
-    };
-
-    // Initialize config early
-    UAG.Config.initDebug();
-
-    // ========================================================================
     // 2. SHARED SELECTORS
     // ========================================================================
 
@@ -446,6 +405,47 @@
         observer: null,
         ctx: null, // per-tick scratch (container cache)
     };
+
+    // ========================================================================
+    // Config Persistence (localStorage)
+    // ========================================================================
+    UAG.Config = {
+        STORAGE_KEY: 'uag-settings',
+
+        defaults: {
+            urlRewriteEnabled: true,
+            debugMode: false,
+        },
+
+        load() {
+            try {
+                const stored = localStorage.getItem(UAG.Config.STORAGE_KEY);
+                return stored ? { ...UAG.Config.defaults, ...JSON.parse(stored) } : UAG.Config.defaults;
+            } catch {
+                return UAG.Config.defaults;
+            }
+        },
+
+        save(settings) {
+            try {
+                localStorage.setItem(UAG.Config.STORAGE_KEY, JSON.stringify(settings));
+            } catch (e) {
+                log('Config save failed:', e);
+            }
+        },
+
+        get(key) { return UAG.Config.load()[key]; },
+        set(key, value) { const s = UAG.Config.load(); s[key] = value; UAG.Config.save(s); },
+
+        // Initialize DEBUG from stored config
+        initDebug() {
+            DEBUG = UAG.Config.get('debugMode');
+            log('Config loaded, debugMode:', DEBUG);
+        },
+    };
+
+    // Initialize config early
+    UAG.Config.initDebug();
 
     // ---- Util -------------------------------------------------------------
     UAG.Util = {
