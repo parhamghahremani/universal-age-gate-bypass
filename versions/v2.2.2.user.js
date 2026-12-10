@@ -921,6 +921,13 @@
     // ---- URL Rewrite (hentairead.com: /hentai/title/ -> /hentai/title/english/p/1/) ----
     UAG.UrlRewrite = {
         installed: false,
+        disabled: false,
+        observer: null,
+
+        // Check if current page is a reader page (e.g., /english/p/1/)
+        isReaderPage() {
+            return /\/english\/p\/\d+\/?$/.test(location.pathname);
+        },
 
         install() {
             if (UAG.UrlRewrite.installed) return;
@@ -929,24 +936,61 @@
             const { pattern, replacement } = SITE.urlRewrite;
             if (!pattern || !replacement) return;
 
+            // Don't rewrite on reader pages - back links should stay as /hentai/title/
+            if (UAG.UrlRewrite.isReaderPage()) {
+                log('UrlRewrite: on reader page, skipping install to preserve back links');
+                return;
+            }
+
             // Event delegation for dynamically added links (SPA)
             document.addEventListener('click', UAG.UrlRewrite.onClick, true);
 
             // Also handle SPA navigation - rewrite links when DOM changes
-            const observer = new MutationObserver(() => {
-                UAG.UrlRewrite.rewriteExistingLinks(pattern, replacement);
+            UAG.UrlRewrite.observer = new MutationObserver(() => {
+                if (!UAG.UrlRewrite.disabled) {
+                    UAG.UrlRewrite.rewriteExistingLinks(pattern, replacement);
+                }
             });
-            observer.observe(document, { childList: true, subtree: true });
+            UAG.UrlRewrite.observer.observe(document, { childList: true, subtree: true });
 
             // Initial rewrite of existing links
             UAG.UrlRewrite.rewriteExistingLinks(pattern, replacement);
 
             UAG.UrlRewrite.installed = true;
+            UAG.UrlRewrite.disabled = false;
             log('UrlRewrite installed for', DOMAIN);
+        },
+
+        uninstall() {
+            if (!UAG.UrlRewrite.installed) return;
+
+            // Restore original hrefs from data-uag-original-href
+            for (const a of document.querySelectorAll('a[data-uag-original-href]')) {
+                const original = a.getAttribute('data-uag-original-href');
+                a.setAttribute('href', original);
+                a.removeAttribute('data-uag-original-href');
+                log('Restored link:', original);
+            }
+
+            // Remove event listeners
+            document.removeEventListener('click', UAG.UrlRewrite.onClick, true);
+
+            // Disconnect observer
+            if (UAG.UrlRewrite.observer) {
+                UAG.UrlRewrite.observer.disconnect();
+                UAG.UrlRewrite.observer = null;
+            }
+
+            UAG.UrlRewrite.installed = false;
+            UAG.UrlRewrite.disabled = false;
+            log('UrlRewrite uninstalled for', DOMAIN);
         },
 
         // Rewrite all existing <a> hrefs matching pattern
         rewriteExistingLinks(pattern, replacement) {
+            if (UAG.UrlRewrite.disabled) return;
+            if (UAG.UrlRewrite.isReaderPage()) return; // Don't rewrite on reader pages
+
             for (const a of document.querySelectorAll('a[href]')) {
                 const href = a.getAttribute('href');
                 if (!href) continue;
@@ -957,6 +1001,10 @@
                     if (pattern.test(url.pathname)) {
                         const newPath = url.pathname.replace(pattern, replacement);
                         if (newPath !== url.pathname) {
+                            // Store original href for potential restore
+                            if (!a.hasAttribute('data-uag-original-href')) {
+                                a.setAttribute('data-uag-original-href', href);
+                            }
                             url.pathname = newPath;
                             a.setAttribute('href', url.toString());
                             log('Rewrote link:', href, '->', url.toString());
@@ -970,6 +1018,9 @@
 
         // Intercept clicks and rewrite on-the-fly
         onClick(e) {
+            if (UAG.UrlRewrite.disabled) return;
+            if (UAG.UrlRewrite.isReaderPage()) return; // Don't rewrite on reader pages
+
             const a = e.target.closest('a[href]');
             if (!a) return;
 
@@ -985,6 +1036,10 @@
                 if (pattern.test(url.pathname)) {
                     const newPath = url.pathname.replace(pattern, replacement);
                     if (newPath !== url.pathname) {
+                        // Store original href for potential restore
+                        if (!a.hasAttribute('data-uag-original-href')) {
+                            a.setAttribute('data-uag-original-href', href);
+                        }
                         url.pathname = newPath;
                         a.setAttribute('href', url.toString());
                         log('Click rewrite:', href, '->', url.toString());
@@ -992,6 +1047,16 @@
                 }
             } catch {
                 // Invalid URL, skip
+            }
+        },
+
+        // Toggle enable/disable
+        setEnabled(enabled) {
+            if (enabled) {
+                UAG.UrlRewrite.disabled = false;
+                UAG.UrlRewrite.install();
+            } else {
+                UAG.UrlRewrite.uninstall();
             }
         },
     };
@@ -1048,7 +1113,7 @@
                 overflow-y: auto;
             `;
 
-            const enabled = UAG.UrlRewrite.installed; // feature is active when rewrite is installed
+            const enabled = UAG.UrlRewrite.installed && !UAG.UrlRewrite.disabled; // feature is active when rewrite is installed and not disabled
 
             overlay.innerHTML = `
                 <div style="max-width: 600px; width: 100%; text-align: center;">
@@ -1095,12 +1160,7 @@
 
             const toggle = document.getElementById('uag-toggle-rewrite');
             toggle.addEventListener('change', () => {
-                if (toggle.checked) {
-                    UAG.UrlRewrite.install();
-                } else {
-                    // Can't easily uninstall, but we can disable by setting a flag
-                    UAG.UrlRewrite.disabled = true;
-                }
+                UAG.UrlRewrite.setEnabled(toggle.checked);
             });
 
             // Prevent body scroll
