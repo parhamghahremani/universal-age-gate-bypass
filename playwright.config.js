@@ -11,7 +11,7 @@ export default defineConfig({
     baseURL: 'https://www.pornhub.com',
     trace: 'on-first-retry',
     proxy: {
-      server: 'socks5://127.0.0.1:16890',
+      server: 'socks5://127.0.0.1:10808',
     },
   },
   projects: [

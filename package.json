@@ -1,7 +1,7 @@
 {
   "name": "universal-age-gate-bypass",
-  "version": "2.2.1",
-  "description": "Universal Age Gate Auto-Bypass userscript for multiple adult sites (pornhub, xnxx, xvideos, xhamster) — v2.2.1: Tube8 removed, Core Infrastructure (modular UAG.Engine architecture with single debounced loop, SPA + bfcache awareness, adaptive timing for low-end devices, time-boxed runs, safer click rules, unified per-site config)",
+  "version": "2.2.2",
+  "description": "Universal Age Gate Auto-Bypass userscript for multiple adult sites (pornhub, xnxx, xvideos, xhamster, hentairead) — v2.2.2: Added HentaiRead support with URL rewrite (/hentai/title/ -> /hentai/title/english/p/1/) and #menu config panel",
   "main": "src/universal-age-gate-bypass.user.js",
   "scripts": {
     "test": "playwright test",

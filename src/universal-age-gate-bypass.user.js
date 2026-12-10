@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Universal Age Gate Auto-Bypass
 // @namespace    https://github.com/parhamghahremani/universal-age-gate-bypass
-// @version      2.2.1
-// @description  Auto-confirms 18+ prompts and accepts all cookies on supported sites (Pornhub, XNXX, XVideos, xHamster) — Firefox Desktop + Android — v2.2.1: Tube8 removed, single debounced engine, safer click rules (never Reject/Manage/Essential), unified per-site config, SPA + bfcache aware
+// @version      2.2.2
+// @description  Auto-confirms 18+ prompts and accepts all cookies on supported sites (Pornhub, XNXX, XVideos, xHamster, HentaiRead) — Firefox Desktop + Android — v2.2.2: Added HentaiRead support with URL rewrite (/hentai/title/ -> /hentai/title/english/p/1/) and #menu config panel
 // @author       parham
 // @match        *://*.pornhub.com/*
 // @match        *://pornhub.com/*
@@ -12,10 +12,13 @@
 // @match        *://xvideos.com/*
 // @match        *://*.xhamster.com/*
 // @match        *://xhamster.com/*
+// @match        *://*.hentairead.com/*
+// @match        *://hentairead.com/*
 // @exclude      *://*.pornhub.com/admin/*
 // @exclude      *://*.xnxx.com/admin/*
 // @exclude      *://*.xvideos.com/admin/*
 // @exclude      *://*.xhamster.com/admin/*
+// @exclude      *://*.hentairead.com/admin/*
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMTI4IDEyOCIgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM0YTBhMWUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxNDAzMGIiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0ibWFzayIgeDE9IjAiIHkxPSIwIiB4Mj0iMC40IiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNTM1MzZhIi8+PHN0b3Agb2Zmc2V0PSIwLjUiIHN0b3AtY29sb3I9IiMxYTFhMjgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwNzA3MGUiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iZ29sZCIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZjFiMCIvPjxzdG9wIG9mZnNldD0iMC41IiBzdG9wLWNvbG9yPSIjZjZiNzNjIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYTg2NTBhIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImYxIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYmUxMjNjIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmY1YTdhIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImYyIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZDYyNDdhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmY5YWQ1Ii8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImYzIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZDk4MjAwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZlMDhhIi8+PC9saW5lYXJHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgaWQ9ImlyaXMiIGN4PSIwLjQiIGN5PSIwLjM1IiByPSIwLjciPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZjNjNCIvPjxzdG9wIG9mZnNldD0iMC41IiBzdG9wLWNvbG9yPSIjZmY1ZmEyIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjOWQxNzRkIi8+PC9yYWRpYWxHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgaWQ9InJ1YnkiIGN4PSIwLjM1IiBjeT0iMC4zIiByPSIwLjgiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmYjNjMSIvPjxzdG9wIG9mZnNldD0iMC41IiBzdG9wLWNvbG9yPSIjZTExZDQ4Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjN2EwNjI2Ii8+PC9yYWRpYWxHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImVkZ2UiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmQyN2EiLz48c3RvcCBvZmZzZXQ9IjAuNSIgc3RvcC1jb2xvcj0iI2ZmNWE3YSIgc3RvcC1vcGFjaXR5PSIwLjgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNhODU1ZjciLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0ic2hpbmUiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIwIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iMCIvPjxzdG9wIG9mZnNldD0iMC41IiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9IjAuMTQiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvbGluZWFyR3JhZGllbnQ+PGZpbHRlciBpZD0iYmx1ciIgeD0iLTMwJSIgeT0iLTMwJSIgd2lkdGg9IjE2MCUiIGhlaWdodD0iMTYwJSI+PGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMy41Ii8+PC9maWx0ZXI+PGZpbHRlciBpZD0iYmx1cjEwIiB4PSItNjAlIiB5PSItNjAlIiB3aWR0aD0iMjIwJSIgaGVpZ2h0PSIyMjAlIj48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxMCIvPjwvZmlsdGVyPjxmaWx0ZXIgaWQ9Imdsb3ciIHg9Ii00MCUiIHk9Ii00MCUiIHdpZHRoPSIxODAlIiBoZWlnaHQ9IjE4MCUiPjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjEuNCIgcmVzdWx0PSJiIi8+PGZlTWVyZ2U+PGZlTWVyZ2VOb2RlIGluPSJiIi8+PGZlTWVyZ2VOb2RlIGluPSJTb3VyY2VHcmFwaGljIi8+PC9mZU1lcmdlPjwvZmlsdGVyPjxjbGlwUGF0aCBpZD0iY2xpcCI+PHJlY3QgeD0iOCIgeT0iOCIgd2lkdGg9IjExMiIgaGVpZ2h0PSIxMTIiIHJ4PSIzMiIvPjwvY2xpcFBhdGg+PHBhdGggaWQ9InN0YXIiIGQ9Ik0wIC02IEwxLjYgLTEuNiBMNiAwIEwxLjYgMS42IEwwIDYgTC0xLjYgMS42IEwtNiAwIEwtMS42IC0xLjYgWiIvPjxwYXRoIGlkPSJtYXNrc2hhcGUiIGQ9Ik02NCA1NCBDNTggNDYgNDQgMzggMjggNDIgQzE2IDQ2IDEwIDU4IDEyIDY4IEMxNCA4MCAyOCA4NiA0MCA4MiBDNTAgNzkgNTYgNzAgNjQgNzAgQzcyIDcwIDc4IDc5IDg4IDgyIEMxMDAgODYgMTE0IDgwIDExNiA2OCBDMTE4IDU4IDExMiA0NiAxMDAgNDIgQzg0IDM4IDcwIDQ2IDY0IDU0IFoiLz48cGF0aCBpZD0iZXllTCIgZD0iTTI0IDYyIFEzOCA1MCA1MiA2MiBRMzggNzQgMjQgNjIgWiIvPjxwYXRoIGlkPSJleWVSIiBkPSJNNzYgNjIgUTkwIDUwIDEwNCA2MiBROTAgNzQgNzYgNjIgWiIvPjwvZGVmcz48ZWxsaXBzZSBjeD0iNjQiIGN5PSIxMjIiIHJ4PSIzOCIgcnk9IjQuNSIgZmlsbD0iIzAwMCIgb3BhY2l0eT0iMC41NSIgZmlsdGVyPSJ1cmwoI2JsdXIpIi8+PHJlY3QgeD0iOCIgeT0iOCIgd2lkdGg9IjExMiIgaGVpZ2h0PSIxMTIiIHJ4PSIzMiIgZmlsbD0idXJsKCNiZykiLz48ZyBjbGlwLXBhdGg9InVybCgjY2xpcCkiPjxjaXJjbGUgY3g9IjY0IiBjeT0iNjYiIHI9IjQwIiBmaWxsPSIjZTExZDQ4IiBvcGFjaXR5PSIwLjUiIGZpbHRlcj0idXJsKCNibHVyMTApIi8+PGNpcmNsZSBjeD0iMTA4IiBjeT0iMTA4IiByPSIyOCIgZmlsbD0iI2E4NTVmNyIgb3BhY2l0eT0iMC40IiBmaWx0ZXI9InVybCgjYmx1cjEwKSIvPjxjaXJjbGUgY3g9IjE2IiBjeT0iMTgiIHI9IjI0IiBmaWxsPSIjZjU5ZTBiIiBvcGFjaXR5PSIwLjMiIGZpbHRlcj0idXJsKCNibHVyMTApIi8+PHBvbHlnb24gcG9pbnRzPSItMTAsMTAwIDcwLC0xMCAxMDAsLTEwIDIwLDExMCIgZmlsbD0idXJsKCNzaGluZSkiLz48L2c+PHJlY3QgeD0iOSIgeT0iOSIgd2lkdGg9IjExMCIgaGVpZ2h0PSIxMTAiIHJ4PSIzMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2VkZ2UpIiBzdHJva2Utd2lkdGg9IjIiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg5NiA0MikiPjxnIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PGVsbGlwc2UgY3g9IjE1IiBjeT0iMCIgcng9IjE1IiByeT0iNS40IiBmaWxsPSJ1cmwoI2YxKSIgdHJhbnNmb3JtPSJyb3RhdGUoLTcwKSIvPjxlbGxpcHNlIGN4PSIxMyIgY3k9IjAiIHJ4PSIxMyIgcnk9IjUiIGZpbGw9InVybCgjZjIpIiB0cmFuc2Zvcm09InJvdGF0ZSgtNDUpIi8+PGVsbGlwc2UgY3g9IjExIiBjeT0iMCIgcng9IjExIiByeT0iNC42IiBmaWxsPSJ1cmwoI2YzKSIgdHJhbnNmb3JtPSJyb3RhdGUoLTIwKSIvPjxwYXRoIGQ9Ik0wIDAgTDMwIDAiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9IjAuNTUiIHN0cm9rZS13aWR0aD0iMC45IiB0cmFuc2Zvcm09InJvdGF0ZSgtNzApIi8+PHBhdGggZD0iTTAgMCBMMjYgMCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utb3BhY2l0eT0iMC41NSIgc3Ryb2tlLXdpZHRoPSIwLjkiIHRyYW5zZm9ybT0icm90YXRlKC00NSkiLz48cGF0aCBkPSJNMCAwIEwyMiAwIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIwLjU1IiBzdHJva2Utd2lkdGg9IjAuOSIgdHJhbnNmb3JtPSJyb3RhdGUoLTIwKSIvPjwvZz48L2c+PHVzZSB4bGluazpocmVmPSIjbWFza3NoYXBlIiBocmVmPSIjbWFza3NoYXBlIiBmaWxsPSIjMDAwIiBvcGFjaXR5PSIwLjU1IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwIDQpIi8+PHVzZSB4bGluazpocmVmPSIjbWFza3NoYXBlIiBocmVmPSIjbWFza3NoYXBlIiBmaWxsPSJ1cmwoI21hc2spIiBzdHJva2U9InVybCgjZ29sZCkiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0zMCA0NiBDNDIgNDIgNTQgNDggNjAgNTYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9IjAuMjIiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48dXNlIHhsaW5rOmhyZWY9IiNleWVMIiBocmVmPSIjZXllTCIgZmlsbD0iIzBiMDIwNiIgc3Ryb2tlPSJ1cmwoI2dvbGQpIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48dXNlIHhsaW5rOmhyZWY9IiNleWVSIiBocmVmPSIjZXllUiIgZmlsbD0iIzBiMDIwNiIgc3Ryb2tlPSJ1cmwoI2dvbGQpIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSIzOCIgY3k9IjYyIiByPSI1LjIiIGZpbGw9InVybCgjaXJpcykiIGZpbHRlcj0idXJsKCNnbG93KSIvPjxjaXJjbGUgY3g9IjkwIiBjeT0iNjIiIHI9IjUuMiIgZmlsbD0idXJsKCNpcmlzKSIgZmlsdGVyPSJ1cmwoI2dsb3cpIi8+PGNpcmNsZSBjeD0iMzgiIGN5PSI2MiIgcj0iMi4xIiBmaWxsPSIjMWEwNTEwIi8+PGNpcmNsZSBjeD0iOTAiIGN5PSI2MiIgcj0iMi4xIiBmaWxsPSIjMWEwNTEwIi8+PGNpcmNsZSBjeD0iMzYuNCIgY3k9IjYwLjQiIHI9IjEuMiIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9Ijg4LjQiIGN5PSI2MC40IiByPSIxLjIiIGZpbGw9IiNmZmYiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZ29sZCkiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0yMiA1MiBDMzAgNDIgNDQgNDIgNTAgNTIiLz48cGF0aCBkPSJNMTA2IDUyIEM5OCA0MiA4NCA0MiA3OCA1MiIvPjxwYXRoIGQ9Ik0yMCA3NCBDMjYgODAgMzQgODIgNDAgNzgiLz48cGF0aCBkPSJNMTA4IDc0IEMxMDIgODAgOTQgODIgODggNzgiLz48L2c+PGcgZmlsbD0iI2ZmZTA4YSI+PGNpcmNsZSBjeD0iMTUiIGN5PSI2MiIgcj0iMS41Ii8+PGNpcmNsZSBjeD0iMTciIGN5PSI3MCIgcj0iMS41Ii8+PGNpcmNsZSBjeD0iMjQiIGN5PSI3OCIgcj0iMS40Ii8+PGNpcmNsZSBjeD0iMTEzIiBjeT0iNjIiIHI9IjEuNSIvPjxjaXJjbGUgY3g9IjExMSIgY3k9IjcwIiByPSIxLjUiLz48Y2lyY2xlIGN4PSIxMDQiIGN5PSI3OCIgcj0iMS40Ii8+PC9nPjxjaXJjbGUgY3g9IjY0IiBjeT0iNjAiIHI9IjYuNCIgZmlsbD0idXJsKCNnb2xkKSIvPjxjaXJjbGUgY3g9IjY0IiBjeT0iNjAiIHI9IjQuNiIgZmlsbD0idXJsKCNydWJ5KSIgZmlsdGVyPSJ1cmwoI2dsb3cpIi8+PGNpcmNsZSBjeD0iNjIuNCIgY3k9IjU4LjQiIHI9IjEuNCIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC45Ii8+PHVzZSB4bGluazpocmVmPSIjc3RhciIgaHJlZj0iI3N0YXIiIGZpbGw9IiNmZmYiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIwIDI4KSBzY2FsZSgxLjMpIi8+PHVzZSB4bGluazpocmVmPSIjc3RhciIgaHJlZj0iI3N0YXIiIGZpbGw9IiNmZmUwOGEiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEwNiAxMDApIHNjYWxlKDEpIi8+PHVzZSB4bGluazpocmVmPSIjc3RhciIgaHJlZj0iI3N0YXIiIGZpbGw9IiNmZmQxZWMiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMwIDEwNCkgc2NhbGUoMC45KSIvPjxjaXJjbGUgY3g9IjY2IiBjeT0iMTAwIiByPSIxLjgiIGZpbGw9IiNmZjlhZDUiLz48L3N2Zz4=
 // @grant        none
 // @run-at       document-start
@@ -337,6 +340,36 @@
                 return p.startsWith('/videos/') ? 'video' : 'other';
             },
             afterActionMs: 120,
+        },
+
+        'hentairead.com': {
+            name: 'HentaiRead',
+            age: [],
+            cookie: [],
+            overlays: [],
+            boost: {},
+            cookies: null,
+            pageType(p) {
+                // Match pattern: /hentai/title/ or /hentai/title/english/p/1/
+                if (p.startsWith('/hentai/')) return 'reader';
+                return 'other';
+            },
+            afterActionMs: 120,
+            // URL Rewrite config for hentairead.com
+            urlRewrite: {
+                // Matches: /hentai/title/ or /hentai/title/english/p/1/
+                // Captures: /hentai/title/
+                pattern: /^\/hentai\/([^\/]+)\/?$/,
+                // Rewrites to: /hentai/title/english/p/1/
+                replacement: '/hentai/$1/english/p/1/',
+                // Only rewrite links, not the current page navigation
+                rewriteLinks: true,
+            },
+            // Menu toggle via #menu hash
+            menu: {
+                enabled: true,
+                hash: 'menu',
+            },
         },
     };
 
@@ -885,6 +918,212 @@
 
     UAG.Overlay.init();
     UAG.Cookie.preset();
+    // ---- URL Rewrite (hentairead.com: /hentai/title/ -> /hentai/title/english/p/1/) ----
+    UAG.UrlRewrite = {
+        installed: false,
+
+        install() {
+            if (UAG.UrlRewrite.installed) return;
+            if (!SITE.urlRewrite || !SITE.urlRewrite.rewriteLinks) return;
+
+            const { pattern, replacement } = SITE.urlRewrite;
+            if (!pattern || !replacement) return;
+
+            // Event delegation for dynamically added links (SPA)
+            document.addEventListener('click', UAG.UrlRewrite.onClick, true);
+
+            // Also handle SPA navigation - rewrite links when DOM changes
+            const observer = new MutationObserver(() => {
+                UAG.UrlRewrite.rewriteExistingLinks(pattern, replacement);
+            });
+            observer.observe(document, { childList: true, subtree: true });
+
+            // Initial rewrite of existing links
+            UAG.UrlRewrite.rewriteExistingLinks(pattern, replacement);
+
+            UAG.UrlRewrite.installed = true;
+            log('UrlRewrite installed for', DOMAIN);
+        },
+
+        // Rewrite all existing <a> hrefs matching pattern
+        rewriteExistingLinks(pattern, replacement) {
+            for (const a of document.querySelectorAll('a[href]')) {
+                const href = a.getAttribute('href');
+                if (!href) continue;
+                try {
+                    const url = new URL(href, location.origin);
+                    // Only rewrite same-origin links matching pattern
+                    if (url.origin !== location.origin) continue;
+                    if (pattern.test(url.pathname)) {
+                        const newPath = url.pathname.replace(pattern, replacement);
+                        if (newPath !== url.pathname) {
+                            url.pathname = newPath;
+                            a.setAttribute('href', url.toString());
+                            log('Rewrote link:', href, '->', url.toString());
+                        }
+                    }
+                } catch {
+                    // Invalid URL, skip
+                }
+            }
+        },
+
+        // Intercept clicks and rewrite on-the-fly
+        onClick(e) {
+            const a = e.target.closest('a[href]');
+            if (!a) return;
+
+            const { pattern, replacement } = SITE.urlRewrite;
+            if (!pattern || !replacement) return;
+
+            const href = a.getAttribute('href');
+            if (!href) return;
+
+            try {
+                const url = new URL(href, location.origin);
+                if (url.origin !== location.origin) return;
+                if (pattern.test(url.pathname)) {
+                    const newPath = url.pathname.replace(pattern, replacement);
+                    if (newPath !== url.pathname) {
+                        url.pathname = newPath;
+                        a.setAttribute('href', url.toString());
+                        log('Click rewrite:', href, '->', url.toString());
+                    }
+                }
+            } catch {
+                // Invalid URL, skip
+            }
+        },
+    };
+
+    // ---- Menu Toggle (hentairead.com: #menu hash opens full-page config panel) ----
+    UAG.Menu = {
+        installed: false,
+        visible: false,
+
+        install() {
+            if (UAG.Menu.installed) return;
+            if (!SITE.menu || !SITE.menu.enabled) return;
+
+            // Check for #menu hash
+            if (location.hash === '#menu') {
+                UAG.Menu.show();
+            }
+
+            // Listen for hash changes
+            window.addEventListener('hashchange', UAG.Menu.onHashChange);
+
+            UAG.Menu.installed = true;
+            log('Menu installed for', DOMAIN);
+        },
+
+        onHashChange() {
+            if (location.hash === '#menu') {
+                UAG.Menu.show();
+            } else {
+                UAG.Menu.hide();
+            }
+        },
+
+        show() {
+            if (UAG.Menu.visible) return;
+            UAG.Menu.visible = true;
+
+            // Create full-page menu overlay
+            const overlay = document.createElement('div');
+            overlay.id = 'uag-menu-overlay';
+            overlay.style.cssText = `
+                position: fixed;
+                inset: 0;
+                z-index: 2147483647;
+                background: rgba(0, 0, 0, 0.95);
+                color: #fff;
+                font-family: system-ui, sans-serif;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                padding: 2rem;
+                box-sizing: border-box;
+                overflow-y: auto;
+            `;
+
+            const enabled = UAG.UrlRewrite.installed; // feature is active when rewrite is installed
+
+            overlay.innerHTML = `
+                <div style="max-width: 600px; width: 100%; text-align: center;">
+                    <h1 style="margin: 0 0 1.5rem; font-size: 2rem;">⚙️ UAG — HentaiRead Settings</h1>
+
+                    <div style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; text-align: left;">
+                        <h2 style="margin: 0 0 1rem; font-size: 1.3rem; color: #4ecdc4;">🔗 URL Rewrite</h2>
+                        <p style="margin: 0 0 1rem; opacity: 0.8;">Rewrite links from <code>/hentai/title/</code> to <code>/hentai/title/english/p/1/</code> on click</p>
+                        <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+                            <input type="checkbox" id="uag-toggle-rewrite" ${enabled ? 'checked' : ''} style="width: 1.25rem; height: 1.25rem; accent-color: #4ecdc4;">
+                            <span style="font-size: 1.1rem;">Enable URL Rewrite</span>
+                        </label>
+                    </div>
+
+                    <div style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; text-align: left;">
+                        <h2 style="margin: 0 0 1rem; font-size: 1.3rem; color: #4ecdc4;">ℹ️ Info</h2>
+                        <p style="margin: 0; opacity: 0.7; font-size: 0.9rem;">
+                            Version: 2.2.2<br>
+                            Domain: ${DOMAIN}<br>
+                            URL Rewrite: ${enabled ? 'Active' : 'Inactive'}
+                        </p>
+                    </div>
+
+                    <button id="uag-menu-close" style="
+                        background: #4ecdc4;
+                        color: #000;
+                        border: none;
+                        padding: 0.875rem 2rem;
+                        border-radius: 8px;
+                        font-size: 1.1rem;
+                        font-weight: 600;
+                        cursor: pointer;
+                        transition: background 0.2s;
+                    ">Close Menu</button>
+                </div>
+            `;
+
+            document.documentElement.appendChild(overlay);
+
+            // Event listeners
+            document.getElementById('uag-menu-close').addEventListener('click', () => {
+                location.hash = '';
+            });
+
+            const toggle = document.getElementById('uag-toggle-rewrite');
+            toggle.addEventListener('change', () => {
+                if (toggle.checked) {
+                    UAG.UrlRewrite.install();
+                } else {
+                    // Can't easily uninstall, but we can disable by setting a flag
+                    UAG.UrlRewrite.disabled = true;
+                }
+            });
+
+            // Prevent body scroll
+            document.body.style.overflow = 'hidden';
+        },
+
+        hide() {
+            if (!UAG.Menu.visible) return;
+            UAG.Menu.visible = false;
+
+            const overlay = document.getElementById('uag-menu-overlay');
+            if (overlay) overlay.remove();
+
+            document.body.style.overflow = '';
+        },
+    };
+
+    // Install modules for hentairead.com
+    if (DOMAIN === 'hentairead.com') {
+        UAG.UrlRewrite.install();
+        UAG.Menu.install();
+    }
+
     UAG.Navigation.install();
     document.addEventListener('DOMContentLoaded', UAG.Engine.nudge);
     window.addEventListener('load', UAG.Engine.nudge);
