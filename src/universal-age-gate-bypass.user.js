@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Universal Age Gate Auto-Bypass
 // @namespace    https://github.com/parhamghahremani/universal-age-gate-bypass
-// @version      2.2.2
-// @description  Auto-confirms 18+ prompts and accepts all cookies on supported sites (Pornhub, XNXX, XVideos, xHamster, HentaiRead) — Firefox Desktop + Android — v2.2.2: Added HentaiRead support with URL rewrite (/hentai/title/ -> /hentai/title/english/p/1/) and #menu config panel
+// @version      2.2.3
+// @description  Auto-confirms 18+ prompts and accepts all cookies on supported sites (Pornhub, XNXX, XVideos, xHamster, HentaiRead) — Firefox Desktop + Android — v2.2.3: Config persistence (localStorage), debug panel in #menu, URL rewrite toggle fix
 // @author       parham
 // @match        *://*.pornhub.com/*
 // @match        *://pornhub.com/*
@@ -34,7 +34,7 @@
     // 1. CONSTANTS
     // ========================================================================
 
-    const DEBUG = false;
+    let DEBUG = false;
     const log = (...args) => {
         if (DEBUG) console.log('[UAG]', ...args);
     };
@@ -64,6 +64,47 @@
         pollMs: C.POLL_MS * (LOW_END ? 2 : 1),
         maxRunMs: C.MAX_RUN_MS * (LOW_END ? 1.5 : 1),
     });
+
+    // ========================================================================
+    // Config Persistence (localStorage)
+    // ========================================================================
+    UAG.Config = {
+        STORAGE_KEY: 'uag-settings',
+
+        defaults: {
+            urlRewriteEnabled: true,
+            debugMode: false,
+        },
+
+        load() {
+            try {
+                const stored = localStorage.getItem(UAG.Config.STORAGE_KEY);
+                return stored ? { ...UAG.Config.defaults, ...JSON.parse(stored) } : UAG.Config.defaults;
+            } catch {
+                return UAG.Config.defaults;
+            }
+        },
+
+        save(settings) {
+            try {
+                localStorage.setItem(UAG.Config.STORAGE_KEY, JSON.stringify(settings));
+            } catch (e) {
+                log('Config save failed:', e);
+            }
+        },
+
+        get(key) { return UAG.Config.load()[key]; },
+        set(key, value) { const s = UAG.Config.load(); s[key] = value; UAG.Config.save(s); },
+
+        // Initialize DEBUG from stored config
+        initDebug() {
+            DEBUG = UAG.Config.get('debugMode');
+            log('Config loaded, debugMode:', DEBUG);
+        },
+    };
+
+    // Initialize config early
+    UAG.Config.initDebug();
 
     // ========================================================================
     // 2. SHARED SELECTORS
@@ -933,6 +974,12 @@
             if (UAG.UrlRewrite.installed) return;
             if (!SITE.urlRewrite || !SITE.urlRewrite.rewriteLinks) return;
 
+            // Check persisted config
+            if (!UAG.Config.get('urlRewriteEnabled')) {
+                log('UrlRewrite: disabled by user config');
+                return;
+            }
+
             const { pattern, replacement } = SITE.urlRewrite;
             if (!pattern || !replacement) return;
 
@@ -1052,6 +1099,7 @@
 
         // Toggle enable/disable
         setEnabled(enabled) {
+            UAG.Config.set('urlRewriteEnabled', enabled);
             if (enabled) {
                 UAG.UrlRewrite.disabled = false;
                 UAG.UrlRewrite.install();
@@ -1113,7 +1161,9 @@
                 overflow-y: auto;
             `;
 
-            const enabled = UAG.UrlRewrite.installed && !UAG.UrlRewrite.disabled; // feature is active when rewrite is installed and not disabled
+            const urlRewriteEnabled = UAG.Config.get('urlRewriteEnabled');
+            const debugEnabled = UAG.Config.get('debugMode');
+            const rewriteActive = UAG.UrlRewrite.installed && !UAG.UrlRewrite.disabled;
 
             overlay.innerHTML = `
                 <div style="max-width: 600px; width: 100%; text-align: center;">
@@ -1123,17 +1173,34 @@
                         <h2 style="margin: 0 0 1rem; font-size: 1.3rem; color: #4ecdc4;">🔗 URL Rewrite</h2>
                         <p style="margin: 0 0 1rem; opacity: 0.8;">Rewrite links from <code>/hentai/title/</code> to <code>/hentai/title/english/p/1/</code> on click</p>
                         <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
-                            <input type="checkbox" id="uag-toggle-rewrite" ${enabled ? 'checked' : ''} style="width: 1.25rem; height: 1.25rem; accent-color: #4ecdc4;">
+                            <input type="checkbox" id="uag-toggle-rewrite" ${urlRewriteEnabled ? 'checked' : ''} style="width: 1.25rem; height: 1.25rem; accent-color: #4ecdc4;">
                             <span style="font-size: 1.1rem;">Enable URL Rewrite</span>
                         </label>
                     </div>
 
                     <div style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; text-align: left;">
+                        <h2 style="margin: 0 0 1rem; font-size: 1.3rem; color: #4ecdc4;">🐛 Debug & Diagnostics</h2>
+                        <div style="margin-bottom: 0.75rem;">
+                            <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+                                <input type="checkbox" id="uag-toggle-debug" ${debugEnabled ? 'checked' : ''} style="width: 1.25rem; height: 1.25rem; accent-color: #4ecdc4;">
+                                <span style="font-size: 1.1rem;">Enable Debug Logs</span>
+                            </label>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem;">
+                            <button id="uag-debug-force-nudge" style="background: #4ecdc4; color: #000; border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-size: 0.9rem;">Force Engine Nudge</button>
+                            <button id="uag-debug-clear-storage" style="background: #ff6b6b; color: #fff; border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-size: 0.9rem;">Clear UAG Storage</button>
+                            <button id="uag-debug-log-state" style="background: #6c757d; color: #fff; border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-size: 0.9rem;">Log Engine State</button>
+                        </div>
+                        <pre id="uag-debug-output" style="margin-top: 1rem; padding: 0.75rem; background: #000; border-radius: 6px; font-size: 0.75rem; max-height: 200px; overflow: auto; color: #0f0; display: none;"></pre>
+                    </div>
+
+                    <div style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; text-align: left;">
                         <h2 style="margin: 0 0 1rem; font-size: 1.3rem; color: #4ecdc4;">ℹ️ Info</h2>
                         <p style="margin: 0; opacity: 0.7; font-size: 0.9rem;">
-                            Version: 2.2.2<br>
+                            Version: 2.2.3<br>
                             Domain: ${DOMAIN}<br>
-                            URL Rewrite: ${enabled ? 'Active' : 'Inactive'}
+                            URL Rewrite: ${rewriteActive ? 'Active' : 'Inactive'}<br>
+                            Debug Logs: ${debugEnabled ? 'Enabled' : 'Disabled'}
                         </p>
                     </div>
 
@@ -1163,6 +1230,39 @@
                 UAG.UrlRewrite.setEnabled(toggle.checked);
             });
 
+            // Debug toggle
+            const debugToggle = document.getElementById('uag-toggle-debug');
+            debugToggle.addEventListener('change', (e) => {
+                UAG.Config.set('debugMode', e.target.checked);
+                DEBUG = e.target.checked;
+                log('Debug mode:', DEBUG);
+            });
+
+            // Force Engine Nudge
+            document.getElementById('uag-debug-force-nudge').addEventListener('click', () => {
+                UAG.Engine.nudge();
+                UAG.Menu.appendDebug('Manual nudge triggered');
+            });
+
+            // Clear UAG Storage
+            document.getElementById('uag-debug-clear-storage').addEventListener('click', () => {
+                localStorage.removeItem(UAG.Config.STORAGE_KEY);
+                UAG.Menu.appendDebug('UAG storage cleared. Reload to apply defaults.');
+            });
+
+            // Log Engine State
+            document.getElementById('uag-debug-log-state').addEventListener('click', () => {
+                const state = {
+                    running: UAG.Engine.running,
+                    actionsThisRun: UAG.Engine.actionsThisRun,
+                    runStartTime: UAG.Engine.runStartTime,
+                    lastUrl: UAG.Navigation.lastUrl,
+                    urlRewrite: { installed: UAG.UrlRewrite.installed, disabled: UAG.UrlRewrite.disabled },
+                    clickCooldowns: Object.fromEntries(UAG.Click.cooldowns),
+                };
+                UAG.Menu.appendDebug(JSON.stringify(state, null, 2));
+            });
+
             // Prevent body scroll
             document.body.style.overflow = 'hidden';
         },
@@ -1175,6 +1275,15 @@
             if (overlay) overlay.remove();
 
             document.body.style.overflow = '';
+        },
+
+        appendDebug(msg) {
+            const el = document.getElementById('uag-debug-output');
+            if (el) {
+                el.style.display = 'block';
+                el.textContent += '\n[' + new Date().toISOString() + '] ' + msg;
+                el.scrollTop = el.scrollHeight;
+            }
         },
     };
 
