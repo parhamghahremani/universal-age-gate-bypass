@@ -1,6 +1,6 @@
 {
   "name": "universal-age-gate-bypass",
-  "version": "2.2.2",
+  "version": "2.2.3",
   "description": "Universal Age Gate Auto-Bypass userscript for multiple adult sites (pornhub, xnxx, xvideos, xhamster, hentairead) — v2.2.2: Added HentaiRead support with URL rewrite (/hentai/title/ -> /hentai/title/english/p/1/) and #menu config panel",
   "main": "src/universal-age-gate-bypass.user.js",
   "scripts": {
